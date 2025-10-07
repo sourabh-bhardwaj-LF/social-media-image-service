@@ -1,0 +1,31 @@
+{
+  "name": "social-media-image-service",
+  "version": "1.0.0",
+  "description": "Instagram-like image service with serverless backend",
+  "scripts": {
+    "prebuild": "uv run python scripts/build_requirements.py",
+    "build": "npm run prebuild",
+    "dev": "docker-compose up -d && npm run deploy-local",
+    "predeploy-local": "npm run build",
+    "deploy-local": "serverless deploy --stage local",
+    "predeploy-dev": "npm run build", 
+    "deploy-dev": "serverless deploy --stage dev",
+    "predeploy-prod": "npm run build",
+    "deploy-prod": "serverless deploy --stage prod",
+    "remove-local": "serverless remove --stage local",
+    "remove-dev": "serverless remove --stage dev",
+    "logs": "serverless logs -f imageHandler --tail",
+    "test": "uv run pytest tests/ -v",
+    "test-cov": "uv run pytest tests/ --cov=src --cov-report=html",
+    "lint": "uv run python -m py_compile src/handlers/*.py src/utils/*.py src/models/*.py",
+    "clean": "find . -type f -name '*.pyc' -delete && find . -type d -name '__pycache__' -exec rm -rf {} + 2>/dev/null || true && rm -f requirements-serverless.txt"
+  },
+  "devDependencies": {
+    "serverless": "^3.38.0",
+    "serverless-python-requirements": "^6.0.0",
+    "serverless-localstack": "^1.1.2"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

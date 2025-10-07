@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Social Media Clone - Images</title>
+  <style>
+    body { font-family: sans-serif; max-width: 700px; margin: 2em auto; background: #f9f9f9; }
+    h2, h3 { color: #333; }
+    form { background: #fff; padding: 1em; border-radius: 8px; margin-bottom: 2em; box-shadow: 0 2px 8px #0001; }
+    input, button { margin: 0.5em 0; padding: 0.5em; }
+    ul { list-style: none; padding: 0; }
+    li { background: #fff; margin-bottom: 1em; padding: 1em; border-radius: 8px; box-shadow: 0 2px 8px #0001; }
+    img { max-width: 200px; display: block; margin: 0.5em 0; }
+    .error { color: red; margin-bottom: 1em; }
+    .delete-btn { color: #fff; background: #e74c3c; border: none; padding: 0.5em 1em; border-radius: 4px; cursor: pointer; }
+    .delete-btn:hover { background: #c0392b; }
+  </style>
+</head>
+<body>
+  <h2>Social Media Clone - Images</h2>
+  <div id="error" class="error"></div>
+  <form id="uploadForm">
+    <h3>Upload New Image</h3>
+    <input type="file" name="image" id="imageInput" required><br>
+    <input type="text" name="title" placeholder="Title" required><br>
+    <input type="text" name="description" placeholder="Description" required><br>
+    <input type="text" name="user_id" placeholder="User ID" required><br>
+    <input type="text" name="tags" placeholder="Tags (comma separated)"><br>
+    <button type="submit" id="uploadBtn">Upload</button>
+  </form>
+  <h3>Image List</h3>
+  <div id="loading">Loading images...</div>
+  <ul id="imageList"></ul>
+
+  <script>
+    const API_BASE = "http://localhost:4566/restapis/q5j8epkx18/local/_user_request_/images";
+    const imageList = document.getElementById("imageList");
+    const errorDiv = document.getElementById("error");
+    const loadingDiv = document.getElementById("loading");
+    const uploadForm = document.getElementById("uploadForm");
+    const uploadBtn = document.getElementById("uploadBtn");
+    const imageInput = document.getElementById("imageInput");
+
+    function showError(msg) {
+      errorDiv.textContent = msg;
+    }
+
+    function clearError() {
+      errorDiv.textContent = "";
+    }
+
+    function setLoading(isLoading) {
+      loadingDiv.style.display = isLoading ? "block" : "none";
+    }
+
+    async function fetchImages() {
+      console.log("fetchImages");
+      setLoading(true);
+      clearError();
+      imageList.innerHTML = "";
+      try {
+        const res = await fetch(API_BASE);
+        if (!res.ok) throw new Error("Failed to fetch images");
+        console.log("res", res);
+        const data = await res.json();
+        console.log("data", data);
+        const images = Array.isArray(data) ? data : (data.body.images || []);
+        if (images.length === 0) {
+          imageList.innerHTML = "<li>No images found.</li>";
+        } else {
+          images.forEach(img => {
+            const li = document.createElement("li");
+            li.innerHTML = `
+              <strong>${img.title || "(No Title)"} (ID: ${img.id || img.image_id || "?"})</strong><br>
+              <span>${img.description || ""}</span><br>
+              <span>Tags: ${img.tags || ""}</span><br>
+              <span>User: ${img.user_id || ""}</span><br>
+              ${img.s3_url ? `<img src="${img.s3_url}" alt="${img.title}">` : ""}
+              <button class="delete-btn" data-id="${img.id || img.image_id}">Delete</button>
+            `;
+            imageList.appendChild(li);
+          });
+        }
+      } catch (err) {
+        showError(err.message);
+      }
+      setLoading(false);
+    }
+
+    imageList.addEventListener("click", async function(e) {
+      if (e.target.classList.contains("delete-btn")) {
+        const imageId = e.target.getAttribute("data-id");
+        if (!imageId) return;
+        if (!confirm("Delete this image?")) return;
+        clearError();
+        try {
+          const res = await fetch(`${API_BASE}/${imageId}`, { method: "DELETE" });
+          if (!res.ok) throw new Error("Failed to delete image");
+          fetchImages();
+        } catch (err) {
+          showError(err.message);
+        }
+      }
+    });
+
+    uploadForm.addEventListener("submit", async function(e) {
+      e.preventDefault();
+      clearError();
+      uploadBtn.disabled = true;
+      uploadBtn.textContent = "Uploading...";
+      try {
+        const formData = new FormData(uploadForm);
+        if (!imageInput.files[0]) throw new Error("Please select an image file.");
+        formData.set("image", imageInput.files[0]);
+        const res = await fetch(API_BASE, { method: "POST", body: formData });
+        if (!res.ok) throw new Error("Failed to upload image");
+        uploadForm.reset();
+        fetchImages();
+      } catch (err) {
+        showError(err.message);
+      }
+      uploadBtn.disabled = false;
+      uploadBtn.textContent = "Upload";
+    });
+
+    // Initial load
+    fetchImages();
+  </script>
+</body>
+</html>

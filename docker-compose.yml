@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  localstack:
+    container_name: localstack-social-media
+    image: localstack/localstack:3.0
+    ports:
+      - "127.0.0.1:4566:4566"            # LocalStack Gateway
+      - "127.0.0.1:4510-4559:4510-4559"  # external services port range
+    environment:
+      # LocalStack configuration: https://docs.localstack.cloud/references/configuration/
+      DEBUG: 1
+      SERVICES: s3,dynamodb,lambda,apigateway,iam,sts,cloudformation,logs
+      LAMBDA_EXECUTOR: docker-reuse
+      DOCKER_HOST: unix:///var/run/docker.sock
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      # Enable Serverless Framework compatibility
+      LAMBDA_RUNTIME_ENVIRONMENT_TIMEOUT: 30
+      LAMBDA_REMOVE_CONTAINERS: true
+    volumes:
+      - "${LOCALSTACK_VOLUME_DIR:-./volume}:/var/lib/localstack"
+      - "/var/run/docker.sock:/var/run/docker.sock"
+    networks:
+      - localstack-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4566/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  localstack-network:
+    driver: bridge

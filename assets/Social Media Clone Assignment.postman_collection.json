@@ -1,0 +1,89 @@
+{
+	"info": {
+		"_postman_id": "416286cd-45a0-4228-9a06-fa92f2e644da",
+		"name": "Social Media Clone Assignment",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "6084648"
+	},
+	"item": [
+		{
+			"name": "upload image",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "image",
+							"type": "file",
+							"src": "test_image.jpg"
+						},
+						{
+							"key": "title",
+							"value": "Test Photo Fixed",
+							"type": "text"
+						},
+						{
+							"key": "description",
+							"value": "A test image after fixing Decimal issue",
+							"type": "text"
+						},
+						{
+							"key": "user_id",
+							"value": "test-user-123",
+							"type": "text"
+						},
+						{
+							"key": "tags",
+							"value": "test,demo,fixed",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://localhost:4566/restapis/l3bkl1ln73/local/_user_request_/images",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4566",
+					"path": [
+						"restapis",
+						"l3bkl1ln73",
+						"local",
+						"_user_request_",
+						"images"
+					]
+				},
+				"description": "Generated from cURL: curl -s -X POST \\\n  \"http://localhost:4566/restapis/l3bkl1ln73/local/_user_request_/images\" \\\n  -H 'Content-Type: multipart/form-data' \\\n  -F 'image=@test_image.jpg' \\\n  -F 'title=Test Photo Fixed' \\\n  -F 'description=A test image after fixing Decimal issue' \\\n  -F 'user_id=test-user-123' \\\n  -F 'tags=test,demo,fixed'"
+			},
+			"response": []
+		},
+		{
+			"name": "Delete Image",
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:4566/restapis/l3bkl1ln73/local/_user_request_/images/img_99b38f88bc644d32b750229037b12877",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4566",
+					"path": [
+						"restapis",
+						"l3bkl1ln73",
+						"local",
+						"_user_request_",
+						"images",
+						"img_99b38f88bc644d32b750229037b12877"
+					]
+				},
+				"description": "Generated from cURL: curl -s -X DELETE \"http://localhost:4566/restapis/l3bkl1ln73/local/_user_request_/images/img_99b38f88bc644d32b750229037b12877\""
+			},
+			"response": []
+		}
+	]
+}
